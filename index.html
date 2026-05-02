@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diccionario IA · Semana 1 · Bootcamp IA Avanzada para Negocio · Startups Institute</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d0d0f;
+    --paper:#f4f1ea;
+    --cream:#ebe6db;
+    --rust:#c2410c;
+    --ink-soft:#3a3a40;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Manrope', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.6;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    opacity:.06;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:50px 32px 100px;position:relative;z-index:2}
+
+  /* HERO */
+  header.hero{
+    border-top:2px solid var(--ink);
+    border-bottom:1px solid var(--ink);
+    padding:24px 0 36px;
+    margin-bottom:30px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--rust);
+    margin-bottom:18px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"";width:30px;height:1px;background:var(--rust)}
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:300;
+    font-size:clamp(42px, 7vw, 84px);
+    line-height:.95;
+    letter-spacing:-.02em;
+  }
+  h1 em{font-style:italic;color:var(--rust);font-weight:400}
+  .subtitle{
+    margin-top:18px;
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:18px;
+    color:var(--ink-soft);
+    max-width:680px;
+  }
+
+  /* SEARCH + CONTROLS */
+  .controls{
+    position:sticky;
+    top:0;
+    background:var(--paper);
+    z-index:10;
+    padding:18px 0 14px;
+    border-bottom:1px solid var(--ink);
+    margin-bottom:40px;
+  }
+  .search-wrap{
+    display:flex;
+    gap:14px;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  .search{
+    flex:1;
+    border:1px solid var(--ink);
+    background:var(--paper);
+    padding:12px 16px;
+    font-family:'Manrope', sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    outline:none;
+  }
+  .search:focus{border-color:var(--rust);box-shadow:inset 0 0 0 1px var(--rust)}
+  .search::placeholder{color:#999;font-style:italic}
+  .count{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    white-space:nowrap;
+  }
+  .count strong{color:var(--rust)}
+  .filters{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .filter{
+    border:1px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    padding:6px 12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .filter:hover{background:var(--cream)}
+  .filter.active{background:var(--ink);color:var(--paper)}
+
+  /* SECTIONS / CATEGORIES */
+  .category{
+    margin-top:50px;
+    padding-top:24px;
+    border-top:1px dashed var(--ink);
+  }
+  .category:first-of-type{border-top:none;margin-top:20px;padding-top:0}
+  .category h2{
+    font-family:'Fraunces', serif;
+    font-size:32px;
+    font-weight:300;
+    margin-bottom:8px;
+    letter-spacing:-.01em;
+  }
+  .category h2 em{color:var(--rust);font-style:italic;font-weight:400}
+  .category-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--rust);
+    margin-bottom:24px;
+    display:block;
+  }
+
+  /* DICT ENTRIES */
+  .dict-entry{
+    border-bottom:1px solid var(--ink);
+    padding:24px 0;
+    display:grid;
+    grid-template-columns:240px 1fr;
+    gap:30px;
+  }
+  .dict-entry.hidden{display:none}
+  .dict-term{
+    font-family:'Fraunces', serif;
+    font-size:24px;
+    font-weight:500;
+    color:var(--rust);
+    line-height:1.1;
+  }
+  .dict-term .pron{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.15em;
+    margin-top:4px;
+    font-weight:400;
+  }
+  .dict-def{font-size:15px;line-height:1.6}
+  .dict-def .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.15em;
+    color:var(--rust);
+    margin-bottom:4px;
+    margin-top:12px;
+    display:block;
+  }
+  .dict-def .label:first-child{margin-top:0}
+  .dict-def .everyday{
+    background:#fff3e6;
+    border-left:3px solid var(--rust);
+    padding:10px 14px;
+    margin-top:6px;
+    font-size:14px;
+  }
+  code{
+    font-family:'JetBrains Mono', monospace;
+    background:var(--cream);
+    padding:1px 5px;
+    font-size:.9em;
+    border-radius:2px;
+  }
+
+  /* highlight match */
+  mark{
+    background:#ffe1a8;
+    color:var(--ink);
+    padding:0 2px;
+  }
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:20px;
+    display:none;
+  }
+  .empty-state.show{display:block}
+
+  footer{
+    border-top:2px solid var(--ink);
+    padding-top:30px;
+    margin-top:60px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+
+  @media(max-width:700px){
+    .wrap{padding:24px 18px 60px}
+    .dict-entry{grid-template-columns:1fr;gap:10px}
+    .controls{padding:14px 0 10px}
+    .search-wrap{flex-direction:column;align-items:stretch;gap:8px}
+    .count{text-align:right}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Bootcamp IA Avanzada para Negocio · Startups Institute · Semana 1</div>
+  <h1>Diccionario<br><em>IA en plata</em>.</h1>
+  <p class="subtitle">Los 56 términos clave de la <strong>semana 1</strong> del Bootcamp de IA Avanzada para Negocio de Startups Institute. Definidos sin tecnicismos y con un ejemplo cotidiano para que se queden. Para emprendedores, equipos y curiosos que no tienen tiempo para Wikipedia.</p>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <input type="text" class="search" id="search" placeholder="Buscar un término, una palabra de la definición, un ejemplo…" autocomplete="off">
+    <div class="count"><strong id="visible">56</strong> / 56 entradas</div>
+  </div>
+  <div class="filters" id="filters">
+    <button class="filter active" data-filter="all">Todas</button>
+    <button class="filter" data-filter="general">IA · General</button>
+    <button class="filter" data-filter="nlp">NLP · LLM</button>
+    <button class="filter" data-filter="agentes">Agentes</button>
+    <button class="filter" data-filter="prompting">Prompting</button>
+    <button class="filter" data-filter="empresa">Empresa · Negocio</button>
+    <button class="filter" data-filter="legal">Legal</button>
+  </div>
+</div>
+
+<!-- ============ IA / GENERAL ============ -->
+<section class="category" data-cat="general">
+  <span class="category-tag">§ 01 — Inteligencia Artificial general</span>
+  <h2>Lo <em>básico</em> que conviene tener claro.</h2>
+
+  <div class="dict-entry">
+    <div class="dict-term">Inteligencia Artificial<span class="pron">IA · AI</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Sistemas que reconocen patrones, aprenden de datos y toman decisiones en situaciones nuevas, no programadas explícitamente.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Tu app del banco te avisa de un cargo "raro" porque ha aprendido cómo gastas tú normalmente. Nadie le dijo "si paga 200€ en Bangkok, alerta". Lo dedujo solo.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Automatización<span class="pron">no es IA</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Ejecutar reglas fijas escritas por humanos. No aprende, no decide. Es un dominó muy rápido.
+      <div class="everyday"><strong>Vida cotidiana:</strong> "Si llega un email del jefe, márcalo como urgente." Eso es una regla. La haría tu Gmail con un filtro. No hay IA ahí.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">IA Generativa<span class="pron">generative AI</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Sistemas que crean contenido nuevo (texto, imagen, audio, vídeo, código) a partir de patrones aprendidos en cantidades enormes de ejemplos.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Le pides a ChatGPT un poema sobre tu gato y nunca había leído un poema sobre tu gato concreto. Lo inventa porque ha leído millones de poemas y millones de descripciones de gatos.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">LLM<span class="pron">Large Language Model</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Un modelo entrenado para predecir la siguiente "pieza" de texto dado lo anterior. ChatGPT, Claude y Gemini son LLMs.
+      <div class="everyday"><strong>Vida cotidiana:</strong> El autocompletar del WhatsApp lleva años haciendo lo mismo, pero tonto. Un LLM es esa idea pero con un cerebro 100 millones de veces más grande.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Multimodalidad<span class="pron">multimodal</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Un mismo modelo acepta y produce varios tipos de input/output: texto, imagen, audio, vídeo, código.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Le mandas una foto de la nevera vacía a la IA, le dices "tengo 20 minutos" y te devuelve una receta hablada con un vídeo de los pasos. Tres modalidades en una conversación.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Open source<span class="pron">pesos abiertos</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Modelos de IA cuyos "pesos" (el cerebro entrenado) están disponibles públicamente. Cualquiera los puede descargar, ejecutar en su propio servidor o adaptar. DeepSeek, Llama, Qwen, Kimi.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Una receta de la abuela que circula por el grupo de WhatsApp. La tienes, la modificas, la cocinas en tu casa. Nadie te la cobra y no dependes del restaurante.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Modelo cerrado<span class="pron">closed-source</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Modelos cuyo cerebro entrenado es propiedad privada. Solo se accede pagando por uso (chat o API). GPT, Claude, Gemini. Suelen ser más capaces, pero dependes del proveedor.
+      <div class="everyday"><strong>Vida cotidiana:</strong> La fórmula secreta de la Coca-Cola. Te la sirven en el bar, está buenísima, pero no te la llevas a casa. Pagas cada vez.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">API<span class="pron">Application Programming Interface</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      La "puerta de servicio" para que un programa se comunique con otro. En IA, la forma en que tu app o tu Excel hablan con Claude/GPT directamente, sin pasar por el chat.
+      <div class="everyday"><strong>Vida cotidiana:</strong> El ventanuco de la cocina del restaurante. El camarero no entra a cocinar — pide por ahí, recibe el plato, lo lleva. Tu app es el camarero, la API es el ventanuco.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Archivo .md<span class="pron">Markdown</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Formato de texto plano con sintaxis ligera para dar estructura: <code>#</code> para títulos, <code>**</code> para negrita, <code>-</code> para listas. Es el idioma natural en el que se le habla a un LLM cuando quieres orden sin código.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Como escribir un email con asteriscos para resaltar. Lo entiende cualquiera, no necesitas Word, y se renderiza bonito en cuanto el destinatario lo abre en una herramienta moderna.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NLP / LLM ============ -->
+<section class="category" data-cat="nlp">
+  <span class="category-tag">§ 02 — NLP &amp; cómo funcionan los LLM</span>
+  <h2>Lo que hay <em>debajo del capó</em>.</h2>
+
+  <div class="dict-entry">
+    <div class="dict-term">Token<span class="pron">/ˈtoʊ.kən/</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      La pieza mínima en la que un LLM divide el texto. Suelen ser sílabas o trozos de palabra. La IA piensa y cobra por tokens.
+      <div class="everyday"><strong>Vida cotidiana:</strong> "Helicóptero" = 3 tokens en español ("heli" + "cóp" + "tero"). En inglés, "helicopter" = 1 token. Por eso pagas más por escribir en español.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Temperatura<span class="pron">temperature</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Dial que controla cuánto riesgo asume el LLM al elegir la siguiente palabra. Baja = predecible. Alta = creativa.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Pedir a un cocinero "haz una tortilla" (temp baja: huevos y patata, sin más) vs. "haz lo que te apetezca" (temp alta: igual mete trufa y miel). Mismo cocinero, dos resultados.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Embedding<span class="pron">/ɪmˈbed.ɪŋ/</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Convertir una palabra (o frase, o imagen) en una lista de números — sus coordenadas en un mapa conceptual donde lo similar queda cerca.
+      <div class="everyday"><strong>Vida cotidiana:</strong> En un mapa real, Madrid y Barcelona están cerca, Madrid y Tokyo lejos. En el mapa de embeddings, "perro" y "gato" están cerca, "perro" y "ecuación" lejos. Mismo principio, otro tipo de distancia.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Búsqueda semántica<span class="pron">semantic search</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Buscar por significado en vez de por palabras exactas. Usa embeddings.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Buscas en tu Gmail "problema con la factura" y te aparecen correos que dicen "error en mi recibo". No tienen ninguna palabra en común — pero significan lo mismo.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Ventana de contexto<span class="pron">context window</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Cuánto texto "recuerda" el modelo durante una conversación. Hoy llega a un libro entero (1M tokens en Claude Opus 4.7 ≈ 700 páginas).
+      <div class="everyday"><strong>Vida cotidiana:</strong> Un amigo con buena memoria a corto plazo recuerda toda la conversación de la cena. Si la conversación dura 8 horas, igual se le olvida lo que dijiste al principio. Eso es la ventana.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">RAG<span class="pron">Retrieval-Augmented Generation</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Técnica para que un LLM responda usando tus documentos: pregunta → busca en tu base → IA responde citando lo que ha encontrado.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Examen a libro abierto. No te aprendiste la Constitución de memoria, pero te dejan abrirla. Buscas el artículo, lo lees y respondes citándolo. La IA hace eso pero con tus PDFs.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Chunk<span class="pron">/tʃʌŋk/ · trozo</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Fragmento en el que se trocea un documento largo para que un sistema RAG pueda buscar dentro. Un manual de 300 páginas se divide en cientos de chunks de 1-2 párrafos cada uno; el sistema busca el chunk relevante y se lo pasa al LLM.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Cortar un libro en post-its. Cuando alguien pregunta "¿qué dice el libro sobre X?", no le pasas el libro entero — buscas los 3 post-its que hablan de X y le das esos. Más rápido y más barato.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Alucinación<span class="pron">hallucination</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Cuando la IA se inventa datos con seguridad — fechas falsas, citas inexistentes, fuentes inventadas. Pasa porque calcula probabilidades, no verdad.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Ese amigo que te jura que la película la dirigió Tarantino cuando fue Coppola. Lo dice convencidísimo. La IA hace eso a escala industrial. RAG es el remedio.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Few-shot prompting<span class="pron">few · shot</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Darle a la IA dos o tres ejemplos del resultado que quieres antes de pedirle el suyo. Mejora muchísimo la calidad.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Le enseñas a un becario nuevo dos emails que escribiste tú la semana pasada y le dices "ahora hazme uno parecido para este cliente". Mejor que explicarle la teoría.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Análisis de sentimiento<span class="pron">sentiment</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Detectar automáticamente si un texto es positivo, negativo o neutro. Útil para reseñas, encuestas, soporte.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Lees 5.000 reseñas del nuevo restaurante de tu barrio en 3 segundos y obtienes un veredicto: 72% positivas, se quejan sobre todo del ruido. Tú no leíste ninguna.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AGENTES ============ -->
+<section class="category" data-cat="agentes">
+  <span class="category-tag">§ 03 — Agentes &amp; herramientas</span>
+  <h2>Cuando la IA <em>actúa</em>, no solo charla.</h2>
+
+  <div class="dict-entry">
+    <div class="dict-term">Agente<span class="pron">AI agent</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Sistema de IA que entiende un objetivo, planifica los pasos, ejecuta acciones reales (clics, código, emails) y evalúa el resultado. Un chatbot te dice cómo hacer algo; un agente lo hace por ti.
+      <div class="everyday"><strong>Vida cotidiana:</strong> "Reserva el mejor restaurante italiano cerca de casa el viernes a las 21h para 4 personas." Un chatbot te da una lista. Un agente abre OpenTable, compara, reserva y te manda la confirmación al móvil.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Computer Use<span class="pron">control de PC</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Capacidad del agente de controlar un ordenador como una persona: ratón, teclado, archivos, apps. Para programas que no tienen API.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Le pides al agente "actualízame el Excel del banco con los gastos del mes" y ves en pantalla cómo abre el banco, descarga el extracto, abre Excel y lo rellena. Tú miras, él trabaja.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">MCP<span class="pron">Model Context Protocol</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Estándar para que la IA se conecte a apps externas (Notion, Figma, Atlassian, Canva...) y use sus funciones de forma controlada.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Como el USB-C: un mismo enchufe vale para muchos cacharros. Antes cada app tenía su cable propio.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Skill<span class="pron">en Claude</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Paquete de instrucciones especializadas que el agente carga solo cuando hace falta. Ej: skill de Excel, skill de marca X.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Como las apps del móvil: no las usas todas a la vez, abres la que necesitas. Cuando vas a hacer la Renta abres la skill "Hacienda".</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">No-code / Low-code<span class="pron">visual builders</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Plataformas para construir flujos automatizados arrastrando bloques, sin escribir código. n8n, Make, Zapier.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Como montar IKEA: te dan piezas y un plano. No necesitas saber carpintería para tener un mueble. No-code es eso para software.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Artefacto<span class="pron">artifact</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Archivo creado por la IA dentro del chat (HTML, código, documento, gráfico) que el usuario puede ver renderizado, editar y descargar. Vive aparte del flujo conversacional.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Hablas con un arquitecto y, mientras conversáis, va dibujando el plano en una pizarra al lado. La pizarra es el artefacto: la conversación sigue, pero el resultado tangible queda fijado y te lo puedes llevar.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Workflow / Orquestación<span class="pron">flujos automatizados</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Tipo de agente que conecta varias herramientas y servicios para automatizar un proceso entero de negocio. n8n, Make, Zapier, LangChain, CrewAI. La IA no actúa sola — coordina varias piezas que ya existen.
+      <div class="everyday"><strong>Vida cotidiana:</strong> El director de cine: no actúa, no monta, no compone. Coordina a actores, montadores y compositor para que la película salga. Eso es orquestación.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Claude Cowork<span class="pron">app de escritorio Anthropic</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Aplicación de escritorio de Anthropic donde Claude crea una máquina virtual aislada, lee tus archivos, navega webs y ejecuta tareas en tu nombre. Lo más cercano hoy a "tener un becario muy rápido".
+      <div class="everyday"><strong>Vida cotidiana:</strong> Le dejas la lista de la compra a alguien de confianza, las llaves de casa y dinero. Vuelves y la nevera está llena. No has tenido que ir tú al súper.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Open Claw<span class="pron">retirado</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Sistema agentic similar a Manus que controlaba un ordenador como un humano, pero que <strong>tuvo que ser retirado por problemas de ciberseguridad</strong>. Manus es la alternativa que se considera más segura hoy.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Una cerradura electrónica de marca prometedora que sale al mercado y descubren que cualquiera con un imán la abre. La retiran. Lección de la categoría: dar control de ordenador a una IA es potente, pero la seguridad no es opcional.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">HITL<span class="pron">Human-in-the-Loop</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Sistemas en los que la IA propone y un humano aprueba antes de ejecutar acciones críticas o irreversibles. Patrón obligatorio en agentes que mueven dinero, mandan emails masivos o tocan datos sensibles.
+      <div class="everyday"><strong>Vida cotidiana:</strong> El becario te trae el contrato firmado, listo para enviar al cliente. Tú lo revisas 30 segundos y le das el OK. Él hizo el 95% del trabajo, tú pones la última firma — y evitas el desastre.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROMPTING ============ -->
+<section class="category" data-cat="prompting">
+  <span class="category-tag">§ 04 — Prompting · cómo hablarle bien a la IA</span>
+  <h2>El <em>oficio</em> que diferencia a un usuario de un profesional.</h2>
+
+  <div class="dict-entry">
+    <div class="dict-term">Prompt<span class="pron">contrato</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Un contrato entre tú y el modelo. Todo lo que quieras en la salida necesita una instrucción correspondiente en la entrada. Lo que no dices, no lo tienes.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Pides a un freelancer "hazme algo bonito". Te entrega lo que a él le parece bonito. La culpa es del briefing, no del freelancer.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Prompt estructurado<span class="pron">XML / Markdown</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Prompt organizado con etiquetas <code>&lt;role&gt;</code> <code>&lt;context&gt;</code> <code>&lt;task&gt;</code> <code>&lt;constraints&gt;</code> <code>&lt;output_format&gt;</code> (estándar Anthropic) o cabeceras Markdown. Separa funciones para que el modelo distinga contexto, instrucción y restricción.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Una receta de cocina con secciones (ingredientes, pasos, tiempos, advertencias) frente a un párrafo seguido. Misma información, una se puede seguir, la otra no.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Anti-pattern<span class="pron">prompt malo</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Patrón típico que arruina prompts. Los 4 grandes: vagancia, expectativas implícitas, over-prompting (instrucciones contradictorias) e ignorar excepciones.
+      <div class="everyday"><strong>Vida cotidiana:</strong> "Quiero algo elegante pero rompedor, formal pero divertido, breve pero completo." El sastre se va llorando a casa.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">System / User / Assistant<span class="pron">3 roles</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      La arquitectura de cualquier conversación con un LLM. <strong>System</strong>: personalidad y reglas permanentes. <strong>User</strong>: la petición concreta. <strong>Assistant</strong>: el inicio de la respuesta del modelo (opcional, para guiarlo).
+      <div class="everyday"><strong>Vida cotidiana:</strong> Cuando llamas a un servicio técnico: el sistema le ha dicho al agente "sé amable, sigue este guion" (System). Tú le cuentas tu problema (User). Él contesta (Assistant).</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Flattery Trap<span class="pron">trampa del halago</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Decirle al modelo "eres el mejor experto del mundo" no aporta nada. Necesita expertise específica, no elogios.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Llegar a un fontanero y decirle "eres el mejor del mundo". No arregla mejor la fuga que si le dices "eres especialista en cobre". El segundo le da contexto útil.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Zero-shot<span class="pron">sin ejemplos</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Pedirle al modelo que haga una tarea sin darle ejemplos previos. Funciona para lo simple.
+      <div class="everyday"><strong>Vida cotidiana:</strong> "Hazme un café" sin más. Te lo hace, pero a su gusto.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Contrastive Prompting<span class="pron">BUENO + MALO</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Variante del few-shot donde le das al modelo un ejemplo de lo que SÍ quieres y otro de lo que NO quieres. El contraste define el borde mejor que cualquier descripción verbal.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Le dices a la peluquera "así sí" (foto buena) y "así no" (foto desastre). Mucho más útil que describir el corte con palabras.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Chain-of-Thought (CoT)<span class="pron">piensa paso a paso</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Técnica clásica de 2022: pedir al modelo "piensa paso a paso" antes de responder. En 2026 ha quedado obsoleta como técnica de prompt — los modelos frontera ya razonan internamente. Solo útil como fallback en modelos antiguos.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Antes había que decirle a un GPS "primero ve por la nacional, luego coge la salida 7". Hoy le dices "llévame a Sevilla" y ya. La instrucción detallada se ha movido al cerebro del aparato.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Effort<span class="pron">parámetro de razonamiento</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Parámetro del producto que controla cuánto razona el modelo internamente antes de responder. 5 niveles: <code>low · medium · high · xhigh · max</code>. Sustituye al CoT manual en 2026.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Como el modo eco / normal / sport del coche. Mismo coche, distinto comportamiento. Effort alto = más tiempo pensando, mejor decisión, más caro.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Extended Thinking<span class="pron">Claude / Anthropic</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Nombre comercial del effort alto en Claude.ai. Toggle que activas en el chat para que el modelo razone más profundamente antes de contestar.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Es el "déjame pensarlo un momento" del compañero listo de la oficina, antes de darte una respuesta importante. Tarda más, pero la respuesta vale.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Constraint Stacking<span class="pron">apilar restricciones</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Técnica de añadir restricciones verificables (longitud, asunto, prohibiciones, tono, CTA, formato) que acotan el espacio de respuesta. Cada restricción elimina posibilidades. Menos espacio = más precisión.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Pedir un piso "céntrico, &lt; 1.200 €, ascensor, 2 dormitorios, animales permitidos, terraza". Cada filtro elimina opciones. Acabas con 3 pisos en vez de 30.000.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Delimitador<span class="pron">/de.li.mi.taˈðor/</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Marca tipográfica que separa los datos de las instrucciones del prompt. Etiquetas XML <code>&lt;input&gt;...&lt;/input&gt;</code>, triple backticks, marcadores BEGIN/END.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Las comillas en una conversación. Sin ellas no sabes dónde acaba lo que tú dices y dónde empieza lo que estás citando.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Output format<span class="pron">formato de salida</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Especificación explícita del formato que quieres en la respuesta: tabla, JSON, bullets, secciones numeradas. Si no lo pides, el modelo elige por ti.
+      <div class="everyday"><strong>Vida cotidiana:</strong> "Mándame los datos." vs. "Mándamelos en Excel con una hoja por mes y totales en la última fila." Mismo trabajo, dos resultados muy distintos para el receptor.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Meta-Prompting<span class="pron">prompt sobre prompt</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Usar la propia IA para mejorar la forma en que usas la IA. Dos patrones: <strong>AskQuestion</strong> (que pregunte antes de actuar) y <strong>Prompt Evaluator</strong> (que evalúe y reescriba tu prompt).
+      <div class="everyday"><strong>Vida cotidiana:</strong> En vez de pedir consejo, pides "¿qué preguntas debería hacerme antes de tomar esta decisión?". El cambio de marco a veces vale más que la respuesta directa.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">AskQuestion (patrón)<span class="pron">pregunta antes de actuar</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Pedir al modelo que haga 5-8 preguntas antes de producir nada. Inviertes la dinámica: el modelo te enseña qué información hace falta para hacer bien la tarea.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Vas al médico. En vez de soltarle todo, le dices "pregúntame lo que necesites". Las preguntas que te hace ya son una checklist de lo que importa.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Prompt Evaluator (patrón)<span class="pron">evalúa y reescribe</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Pedir al modelo que evalúe tu prompt en 5 dimensiones (claridad, especificidad, estructura, completitud, eficiencia) y te entregue una versión mejorada.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Le mandas tu CV a un amigo y le dices "evalúalo en estructura, claridad y relevancia. Y reescribe la versión mejorada". Mucho más útil que "¿qué te parece?".</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">XML<span class="pron">eXtensible Markup Language</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Lenguaje de etiquetas con apertura y cierre — <code>&lt;role&gt;...&lt;/role&gt;</code>, <code>&lt;context&gt;...&lt;/context&gt;</code> — que Anthropic recomienda para estructurar prompts en Claude. Ayuda al modelo a distinguir qué es contexto, qué es instrucción y qué es restricción.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Las pestañas de colores en una carpeta gruesa: "facturas", "contratos", "recibos". El modelo abre la pestaña que necesita en cada momento sin perderse.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Jailbreak<span class="pron">/ˈdʒeɪlbreɪk/ · fuga</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Técnicas para intentar saltarse las restricciones de seguridad de un modelo: prompts manipulados, role-play que disfraza una petición prohibida, instrucciones ocultas en archivos. Es el lado oscuro del prompting.
+      <div class="everyday"><strong>Vida cotidiana:</strong> El que intenta colarse en la discoteca diciendo "pero si soy amigo del dueño". Algunas veces cuela, pero los porteros aprenden y cada vez es más difícil. Los modelos también se actualizan contra estos trucos.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">CAVEMAN<span class="pron">cavernícola</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Estilo de prompting que te ayuda a <strong>economizar tokens</strong> hablándole al modelo en lenguaje cavernícola: sin artículos, sin cortesías, sin frases hechas. "Hacer resumen reunión. Tono profesional. 5 puntos." en vez de un párrafo cortés. Funciona porque los LLMs entienden la intención sin la gramática completa.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Mensaje a tu pareja desde el súper: "leche, huevos, pan, batería bajo, vuelvo 20min". Comunicas lo necesario en mitad de palabras. Eso es CAVEMAN aplicado a la vida — y al bolsillo cuando pagas por token.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EMPRESA ============ -->
+<section class="category" data-cat="empresa">
+  <span class="category-tag">§ 05 — Empresa &amp; negocio</span>
+  <h2>Lo que se mide y lo que <em>se vende</em>.</h2>
+
+  <div class="dict-entry">
+    <div class="dict-term">POC<span class="pron">Proof of Concept</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Prueba pequeña, barata y rápida para ver si una idea funciona técnicamente, antes de invertir más.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Antes de comprarte una bici, te la prestan un día para probarla por el barrio. No te garantiza que vayas a usarla mucho — solo demuestra que rueda.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">MVP<span class="pron">Minimum Viable Product</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Versión mínima funcional de un producto, que se lanza a usuarios reales para validar si aporta valor de negocio.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Abres un food truck con 3 platos antes de montar un restaurante de 30. Si la gente vuelve, sabes que la idea aguanta.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">ROI<span class="pron">Return on Investment</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Cuánto dinero (o tiempo, o errores evitados) ganas por cada euro invertido. Se mide antes, durante y después.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Compras un colchón bueno por 800€. Duermes mejor, faltas menos al trabajo, te ahorras 1.500€ en fisioterapia el primer año. ROI brutal.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">KPI<span class="pron">Key Performance Indicator</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Una métrica numérica que sabes que importa para el negocio. Pocas, claras, medibles.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Si quieres adelgazar, tu KPI es el peso (no "me siento mejor"). En atención al cliente, un KPI típico es el tiempo medio de respuesta. Pocos, claros, accionables.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">CVR · CTR · Engagement<span class="pron">métricas digitales</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      <strong>CVR</strong> (Conversion Rate): % que compra. <strong>CTR</strong> (Click-Through Rate): % que clica. <strong>Engagement</strong>: cuánto interactúan (likes, comentarios, tiempo).
+      <div class="everyday"><strong>Vida cotidiana:</strong> Pones un cartel en la calle. CTR = cuántos lo miran al pasar. CVR = cuántos entran a comprar. Engagement = cuántos sacan foto y la suben.</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">Punto de dolor<span class="pron">pain point</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Proceso tedioso, repetitivo o ineficiente que cuesta mucho tiempo y aporta poco valor estratégico. Candidato perfecto para IA.
+      <div class="everyday"><strong>Vida cotidiana:</strong> En tu casa: "ordenar el armario por temporadas". En tu empresa: "rellenar el mismo Excel todos los lunes con datos de 5 sitios". Eso, automatizado.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEGAL ============ -->
+<section class="category" data-cat="legal">
+  <span class="category-tag">§ 06 — Legal &amp; regulación</span>
+  <h2>Lo que <em>no se puede</em> hacer.</h2>
+
+  <div class="dict-entry">
+    <div class="dict-term">EU AI Act<span class="pron">Reglamento UE 2024/1689</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Reglamento europeo que clasifica los sistemas de IA por riesgo. Prohíbe los inaceptables (ej: reconocimiento de emociones en trabajo y educación, art. 5.1.h).
+      <div class="everyday"><strong>Vida cotidiana:</strong> Como las normas de tráfico aplicadas a la IA: hay cosas prohibidas (saltarse un semáforo), cosas con condiciones (conducir un camión) y cosas libres (montar en bici).</div>
+    </div>
+  </div>
+
+  <div class="dict-entry">
+    <div class="dict-term">RGPD<span class="pron">GDPR</span></div>
+    <div class="dict-def">
+      <span class="label">Definición</span>
+      Reglamento europeo de protección de datos. Obliga a tener base legal para procesar datos personales y, especialmente, biométricos.
+      <div class="everyday"><strong>Vida cotidiana:</strong> Por qué siempre te sale "acepta cookies" al entrar en una web. Esa molestia diaria es el RGPD trabajando.</div>
+    </div>
+  </div>
+</section>
+
+<div class="empty-state" id="empty">
+  Ningún término coincide con tu búsqueda. Prueba con otra palabra.
+</div>
+
+<footer>
+  Material de estudio · Semana 1 · Bootcamp IA Avanzada para Negocio · Startups Institute · 2026
+</footer>
+
+</div>
+
+<script>
+(function(){
+  const search = document.getElementById('search');
+  const visible = document.getElementById('visible');
+  const empty = document.getElementById('empty');
+  const entries = document.querySelectorAll('.dict-entry');
+  const total = entries.length;
+  const filters = document.querySelectorAll('.filter');
+  const categories = document.querySelectorAll('.category');
+  let activeFilter = 'all';
+
+  function normalize(s){
+    return s.toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g,''); // strip accents
+  }
+
+  function applyFilters(){
+    const q = normalize(search.value.trim());
+    let count = 0;
+
+    categories.forEach(cat=>{
+      const catKey = cat.dataset.cat;
+      const catMatches = (activeFilter === 'all' || activeFilter === catKey);
+      let visibleInCat = 0;
+
+      cat.querySelectorAll('.dict-entry').forEach(entry=>{
+        const text = normalize(entry.textContent);
+        const queryMatch = !q || text.includes(q);
+        const show = catMatches && queryMatch;
+        entry.classList.toggle('hidden', !show);
+        if(show){ count++; visibleInCat++; }
+      });
+
+      cat.style.display = (catMatches && visibleInCat > 0) ? '' : 'none';
+    });
+
+    visible.textContent = count;
+    empty.classList.toggle('show', count === 0);
+  }
+
+  search.addEventListener('input', applyFilters);
+
+  filters.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      filters.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      applyFilters();
+    });
+  });
+})();
+</script>
+</body>
+</html>
